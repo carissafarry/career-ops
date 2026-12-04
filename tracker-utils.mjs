@@ -1265,3 +1265,31 @@ export async function acquireTrackerLockForCli(appsFile, { dryRun, failWith }) {
   process.once('exit', () => lock.release());
   return lock;
 }
+
+/**
+ * Record the date AND time of a status change in status-times.tsv, beside the
+ * tracker: `{tracker#}\t{from}\t{to}\t{ISO local time with offset}`.
+ *
+ * status-log.tsv keeps dates only and has many readers, so the clock time lives
+ * in this sibling file. Only a change dated today is recorded: a backdated one
+ * has no real time. `from` is `-` for a row that was just added. Advisory: a
+ * failed append is a warning, the status write already succeeded.
+ *
+ * @param {string} trackerPath
+ * @param {{num: number, from: string, to: string, date: string}} entry
+ * @param {Date} [now]
+ * @returns {void}
+ */
+export function recordStatusTime(trackerPath, { num, from, to, date }, now = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  const day = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+  if (date !== day || !to || to === '-') return;
+  const off = -now.getTimezoneOffset();
+  const at = `${day}T${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`
+    + `${off < 0 ? '-' : '+'}${p(Math.floor(Math.abs(off) / 60))}:${p(Math.abs(off) % 60)}`;
+  try {
+    appendLedgerRows(join(dirname(trackerPath), 'status-times.tsv'), `${num}\t${from}\t${to}\t${at}\n`);
+  } catch (err) {
+    console.error(`⚠ status-times append failed (status change itself succeeded): ${err.message}`);
+  }
+}

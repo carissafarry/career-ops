@@ -35,7 +35,7 @@ import { LEGACY_COLMAP, TSV_REQUIRED_FIELDS, detectColumns, isHeaderRow, isUnset
 // The ATS vendor table shared with analyze-patterns.mjs and the scanners, so
 // the URL cell's label and the per-vendor analysis name a board identically.
 import { atsVendorOf } from './ats-vendor.mjs';
-import { resolveTrackerPath, resolveWorkspaceRoot, resolvePdfIndexPath, trackerLockDirFor, acquireTrackerLock, writeFileAtomic, backupFileAtomically, normalizeCompany, companiesMatchIgnoringCorporateForm, cell, loadCanonicalStates, findDeadReportLink, rebuildRow, trackerLinkDirsFor, containedReportTarget, containedReportFile, reportUrlToken, resolveCanonicalStateId, stripStatusDecoration } from './tracker-utils.mjs';
+import { resolveTrackerPath, resolveWorkspaceRoot, resolvePdfIndexPath, trackerLockDirFor, acquireTrackerLock, writeFileAtomic, backupFileAtomically, normalizeCompany, companiesMatchIgnoringCorporateForm, cell, loadCanonicalStates, findDeadReportLink, rebuildRow, trackerLinkDirsFor, containedReportTarget, containedReportFile, reportUrlToken, resolveCanonicalStateId, stripStatusDecoration, recordStatusTime } from './tracker-utils.mjs';
 // Canonical posting-URL key and URL comparison, shared with the other tracker
 // scripts and scan.mjs so the definitions cannot drift apart.
 import { normalizeUrl, isAggregatorUrl, aggregatorPostingId, postingUrlRelation } from './url-key.mjs';
@@ -1911,6 +1911,7 @@ export async function mergeTracker(options = {}) {
     // Warn once per run, not per row.
     let warnedNoUrlCol = false;
     const newLines = [];
+    const addedRows = [];
     // TSVs whose evaluation could not be applied to the tracker. They are kept out
     // of merged/ so a re-run picks them up, and they make the process exit non-zero
     // instead of reporting a success that did not happen.
@@ -2531,6 +2532,7 @@ export async function mergeTracker(options = {}) {
           url: addition.url || '',
         });
         newLines.push(newLine);
+        addedRows.push({ num: entryNum, from: '-', to: addition.status, date: addition.date });
         // Register the row with the dedup index right away (#2392 gap 3). All
         // three dedup tiers search `existingApps`, which only ever held rows read
         // from the file, so two TSVs for the same company+role in ONE run both
@@ -2603,6 +2605,7 @@ export async function mergeTracker(options = {}) {
       if (moved > 0) console.log(`\n🔢 Sorted tracker by # ascending (${moved} row(s) repositioned).`);
       postMergeText = appLines.join('\n');
       keptEarlierBackup = writeTrackerReplacing(APPS_FILE, postMergeText);
+      for (const row of addedRows) recordStatusTime(APPS_FILE, row);
 
       // Move processed files to merged/ — but only the ones actually applied.
       // Archiving a TSV whose row never reached the tracker is what turns a bug

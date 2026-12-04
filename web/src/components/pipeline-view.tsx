@@ -58,6 +58,7 @@ export function PipelineView({
   scans = null,
   trackerShape = "rows",
   cvRows = [],
+  statusTimes = {},
 }: {
   applications: Application[];
   inbox: InboxJob[] | null;
@@ -68,6 +69,8 @@ export function PipelineView({
   trackerShape?: "missing" | "empty" | "malformed" | "rows";
   /** Tracker row numbers that have a tailored CV PDF on disk. */
   cvRows?: string[];
+  /** When each row got its current status, keyed by tracker row number. */
+  statusTimes?: Record<string, StatusTime>;
 }) {
   const hasCv = useMemo(() => new Set(cvRows), [cvRows]);
   const params = useSearchParams();
@@ -1228,6 +1231,7 @@ export function PipelineView({
                     selected={selected.has(key)}
                     isCursor={cursor === index}
                     hasCv={hasCv.has(r.n)}
+                    statusTime={statusTimes[r.n]}
                     detailQuery={detailQuery}
                     heldSave={heldSaves.get(key)}
                     onToggle={toggleRow}
@@ -1282,12 +1286,15 @@ export function PipelineView({
   );
 }
 
+type StatusTime = { status: string; at: string; gap: string };
+
 const TrackerRow = memo(function TrackerRow({
   r,
   rowIndex,
   selected,
   isCursor,
   hasCv,
+  statusTime,
   detailQuery,
   heldSave,
   onToggle,
@@ -1301,6 +1308,7 @@ const TrackerRow = memo(function TrackerRow({
   selected: boolean;
   isCursor: boolean;
   hasCv: boolean;
+  statusTime?: StatusTime;
   detailQuery: string;
   heldSave?: { phase: "pending"; status: string } | { phase: "failed"; error: string };
   onToggle: (key: string, shift: boolean) => void;
@@ -1368,6 +1376,12 @@ const TrackerRow = memo(function TrackerRow({
           onHeldSave={(event) => onHeldSave(key, r.n, event)}
           onSaved={(status, restoreFocus) => onSaved(r, status, restoreFocus)}
         />
+        {statusTime && statusTime.status === r.status ? (
+          <div className="mt-1 text-xs text-faint tabular-nums">
+            {statusTime.at}
+            {statusTime.gap ? <div>{statusTime.gap}</div> : null}
+          </div>
+        ) : null}
       </td>
       <td className="hidden whitespace-nowrap px-4 py-3 text-faint tabular-nums lg:table-cell">{r.date}</td>
       <td className="hidden px-4 py-3 lg:table-cell">

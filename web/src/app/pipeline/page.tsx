@@ -1,10 +1,11 @@
 import { Suspense } from "react";
-import { pdfReadyReportNumbers, pipelineSummary, readTrackerShape, withCloseDates } from "@/lib/career-ops";
+import { pdfReadyReportNumbers, pipelineSummary, readStatusTimes, readTrackerShape, withCloseDates } from "@/lib/career-ops";
 import { reportNumberFromCell } from "@/lib/apply/cv-selection.mjs";
 import { pendingInbox } from "@/lib/inbox-pending.mjs";
 import { PipelineView } from "@/components/pipeline-view";
 import { pipelineTab } from "@/lib/pipeline-navigation.mjs";
 import { loadInboxPayload } from "@/lib/inbox-payload";
+import { statusTimeLabels } from "@/lib/status-times.mjs";
 
 export const dynamic = "force-dynamic"; // always read fresh local files
 
@@ -44,6 +45,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
         scans={inboxPayload ? inboxPayload.scans : null}
         trackerShape={trackerShape}
         cvRows={cvRows}
+        statusTimes={statusTimeLabels(readStatusTimes(), applications)}
       />
     </Suspense>
   );

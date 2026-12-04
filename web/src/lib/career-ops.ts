@@ -290,6 +290,11 @@ export function readApplicationStatusLog(): string | null {
   return readTrackerFile(careerOpsRoot(), "status-log.tsv");
 }
 
+/** Date-and-time sibling of the status log (status-times.tsv); null until a change is recorded. */
+export function readStatusTimes(): string | null {
+  return readTrackerFile(careerOpsRoot(), "status-times.tsv");
+}
+
 /** Resolve the report-number cell in data/pdf-index.tsv for a given report id.
  *  Digits-only, full-string match — parseInt alone would let "12abc" resolve to
  *  report 12, matching the wrong index row. Returns null for anything malformed,
