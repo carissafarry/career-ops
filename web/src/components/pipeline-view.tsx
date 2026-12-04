@@ -116,7 +116,7 @@ export function PipelineView({
   const dateTo = isoDay(params.get("until"));
   const dateFiltering = dateFrom != null || dateTo != null;
   const pSort = params.get("sort") ?? "";
-  const sortKey: SortKey = (SORT_KEYS as readonly string[]).includes(pSort) ? (pSort as SortKey) : "score";
+  const sortKey: SortKey = (SORT_KEYS as readonly string[]).includes(pSort) ? (pSort as SortKey) : "tracker";
   const sortDir: 1 | -1 = params.get("dir") === "1" ? 1 : -1;
   const sort = { key: sortKey, dir: sortDir };
 

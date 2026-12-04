@@ -32,3 +32,7 @@ test("the lower-priority Date header and cells hide below the large breakpoint",
   assert.match(source, /k === "date" && "hidden lg:table-cell"/);
   assert.match(source, /<td className="hidden whitespace-nowrap px-4 py-3 text-faint tabular-nums lg:table-cell">\{r\.date\}<\/td>/);
 });
+
+test("without a sort in the URL the newest tracker number comes first", () => {
+  assert.match(source, /\(pSort as SortKey\) : "tracker";/);
+});
