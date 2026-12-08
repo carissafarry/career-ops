@@ -48,3 +48,9 @@ test("the row still has every column when the note is empty, so the URL stays in
   assert.equal(cells.length, 10);
   assert.equal(cells[9], goPosting.link);
 });
+
+test("a formatted note (bold, italic, points) reaches the Notes cell intact once the route has cleaned it", async () => {
+  const { cleanNote } = await import("../../src/lib/tracker-note.mjs");
+  const note = cleanNote("**HR call** on *Tuesday*\n- salary asked\n- on-site Jakarta");
+  assert.equal(noteCell(buildTrackerAddition({ num: "1", date: "2026-11-20", posting, note })), "**HR call** on *Tuesday*<br>- salary asked<br>- on-site Jakarta");
+});

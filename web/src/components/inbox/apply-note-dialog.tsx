@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CircleCheck } from "lucide-react";
+import { hasFormatting } from "@/lib/note-format.mjs";
+import { NoteEditor, NoteText } from "@/components/note-format";
 
 // Asked when a Pipeline job is marked applied: confirm, and write a note at the same time. The note goes to the
 // tracker row's Notes cell (for several jobs, the same note on each). It is optional.
@@ -43,17 +45,24 @@ export function ApplyNoteDialog({
         <p className="mt-2 text-sm text-muted">
           {what} will be added to your tracker as <span className="font-medium text-foreground">Applied</span>.
         </p>
-        <label className="mt-4 block text-xs text-muted">
+        <div className="mt-4 text-xs text-muted">
           Note <span className="text-faint">· optional{count > 1 ? `, the same note goes on all ${count} rows` : ""}. Enter adds a new line, Ctrl or Cmd + Enter confirms.</span>
-          <textarea
-            ref={area}
+          <NoteEditor
+            className="mt-1"
             value={note}
-            onChange={(e) => setNote(e.target.value)}
+            onChange={setNote}
+            areaRef={area}
             rows={3}
+            disabled={busy}
             placeholder="e.g. applied via referral, sent portfolio link"
-            className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
           />
-        </label>
+          {hasFormatting(note) && (
+            <div className="mt-2 max-h-40 overflow-auto rounded-lg border border-border bg-background px-3 py-2 text-sm text-muted">
+              <p className="mb-1 text-xs text-faint">Preview</p>
+              <NoteText text={note} />
+            </div>
+          )}
+        </div>
         <div className="mt-4 flex items-center justify-end gap-2">
           <button type="button" disabled={busy} onClick={onCancel} className="whitespace-nowrap rounded-full border border-border px-4 py-2 text-sm text-foreground disabled:opacity-50">Cancel</button>
           <button type="button" disabled={busy} onClick={() => onConfirm(note)} className="whitespace-nowrap rounded-full bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
