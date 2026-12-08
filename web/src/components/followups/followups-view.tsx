@@ -9,6 +9,8 @@ import { CalendarClock, ChevronDown, ChevronRight, Loader2, Pin, Search, Trash2 
 import { Badge } from "@/components/ui/badge";
 import { CompanyLogo } from "@/components/company-logo";
 import { LogDialog } from "@/components/followups/log-dialog";
+import { NoteLine, NoteText } from "@/components/note-format";
+import { noteToText } from "@/lib/tracker-note.mjs";
 import { QuietCompanies } from "@/components/followups/quiet-companies";
 import { NextDateDialog } from "@/components/followups/next-date-dialog";
 import { FollowupStatusSelect } from "@/components/followups/followup-status-select";
@@ -540,7 +542,9 @@ function HistoryPanel({ entry: e, onRemove }: { entry: CadenceEntry; onRemove: (
               <span className="tabular-nums text-muted">{f.date}</span>
               <Badge tone="muted">{f.channel}</Badge>
               {f.contact && <span className="text-muted">{f.contact}</span>}
-              {f.notes && <span className="text-faint">{f.notes}</span>}
+              {f.notes && (noteToText(f.notes).includes("\n")
+                ? <NoteText text={noteToText(f.notes)} className="basis-full text-faint" />
+                : <span className="text-faint"><NoteLine text={f.notes} /></span>)}
             </li>
           ))}
         </ul>

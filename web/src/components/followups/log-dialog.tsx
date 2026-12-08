@@ -5,6 +5,9 @@ import { Loader2, X } from "lucide-react";
 import { CHANNELS, localISODate, type CadenceEntry, type Channel } from "@/lib/followups";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/ui/modal";
+import { NoteEditor, NoteText } from "@/components/note-format";
+import { hasFormatting } from "@/lib/note-format.mjs";
+import { cleanNote } from "@/lib/tracker-note.mjs";
 
 // "Log" — the full-fidelity FollowUp entry (date, channel enum, contact,
 // notes). Appends one table row via /api/followups/log.
@@ -26,6 +29,7 @@ export function LogDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+  const notesRef = useRef<HTMLTextAreaElement>(null);
   const id = useId();
 
   // Keep free text single-line and pipe-free BEFORE it leaves the client
@@ -49,7 +53,7 @@ export function LogDialog({
           date,
           channel,
           contact: tableSafe(contact),
-          notes: tableSafe(notes),
+          notes: cleanNote(notes), // line breaks kept as <br>, a pipe becomes a slash: still one table cell
         }),
       });
       const j = await res.json().catch(() => ({}));
@@ -126,16 +130,24 @@ export function LogDialog({
               </datalist>
             )}
           </label>
-          <label className="block text-xs font-medium text-muted">
+          <div className="block text-xs font-medium text-muted">
             Notes <span className="font-normal text-faint">(optional)</span>
-            <textarea
+            <NoteEditor
+              className="mt-1 font-normal"
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={setNotes}
+              areaRef={notesRef}
               rows={3}
+              disabled={saving}
               placeholder="what you said, what you're waiting on…"
-              className={cn(inputCls, "mt-1 resize-none")}
             />
-          </label>
+            {hasFormatting(notes) && (
+              <div className="mt-2 max-h-40 overflow-auto rounded-lg border border-border bg-background px-3 py-2 text-sm font-normal text-muted">
+                <p className="mb-1 text-xs text-faint">Preview</p>
+                <NoteText text={notes} />
+              </div>
+            )}
+          </div>
           {error && <p className="text-xs text-red-500">{error}</p>}
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={onClose} className="rounded-md px-3 py-2 text-sm text-muted transition hover:text-foreground">
