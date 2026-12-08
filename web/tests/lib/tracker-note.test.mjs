@@ -4,7 +4,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanNote, buildNoteArgs, MAX_NOTE } from "../../src/lib/tracker-note.mjs";
+import { cleanNote, buildNoteArgs } from "../../src/lib/tracker-note.mjs";
 
 test("a line break is stored as <br> (a table row is one line), a pipe becomes a slash", () => {
   assert.equal(cleanNote("  called HR\nwaiting | for reply  "), "called HR<br>waiting / for reply");
@@ -20,9 +20,10 @@ test("a stored <br> reads back as a line break, and cleaning it again changes no
   assert.equal(cleanNote("a<br/>b<BR>c"), "a<br>b<br>c");
 });
 
-test("a note is cut at the limit", () => {
-  assert.equal(cleanNote("x".repeat(MAX_NOTE + 50)).length, MAX_NOTE);
-  assert.ok(!cleanNote(("x".repeat(99) + "\n").repeat(10)).includes("<b>"), "a cut never leaves half a tag");
+test("a long note is kept whole", () => {
+  assert.equal(cleanNote("x".repeat(5000)).length, 5000);
+  const lines = Array.from({ length: 60 }, (_, i) => `line ${i}`);
+  assert.equal(cleanNote(lines.join("\n")), lines.join("<br>"));
 });
 
 test("a row with no note yet gets the note added", () => {

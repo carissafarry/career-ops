@@ -2,14 +2,12 @@
 // tracker lock and replaces the file atomically. set-status needs a state, so the row's current status is passed
 // back unchanged: that is a no-op on the status and does not write a ledger row.
 
-export const MAX_NOTE = 500;
-
 const BREAK_TAG = /<br\s*\/?>/gi;
 
 /**
  * One table cell: a pipe would break the markdown row, so it becomes a slash. A line break cannot live in a
  * table row either, so each one is stored as `<br>` (the markdown table convention) and read back as a line break
- * by `noteToText`. Spaces inside a line are collapsed, empty lines are dropped, the text is cut at MAX_NOTE.
+ * by `noteToText`. Spaces inside a line are collapsed and empty lines are dropped. There is no length limit.
  * Idempotent: a stored `<br>` comes back as the same `<br>`.
  */
 export const cleanNote = (text) => {
@@ -19,7 +17,7 @@ export const cleanNote = (text) => {
     .split(/\r\n|\r|\n/)
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter(Boolean);
-  return lines.join("\n").slice(0, MAX_NOTE).split("\n").join("<br>");
+  return lines.join("<br>");
 };
 
 /** A stored note as plain text with real line breaks, for the editor and tooltips. */

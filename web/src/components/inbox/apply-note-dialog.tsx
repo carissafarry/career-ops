@@ -50,7 +50,6 @@ export function ApplyNoteDialog({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}
-            maxLength={500}
             placeholder="e.g. applied via referral, sent portfolio link"
             className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
           />

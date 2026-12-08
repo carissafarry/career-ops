@@ -93,7 +93,6 @@ export function TrackerNoteCell({ n, status, note }: { n: number | string; statu
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               rows={4}
-              maxLength={500}
               aria-label="Note"
               placeholder="e.g. interview moved to Friday"
               className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
