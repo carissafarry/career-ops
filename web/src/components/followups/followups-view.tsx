@@ -128,9 +128,11 @@ export function FollowupsView() {
       const qs = queryWithLiveSearch(params.toString(), updates, qRef.current);
       if (qs === params.toString()) return false;
       const href = `${pathname}${qs ? `?${qs}` : ""}`;
-      // Search already filtered the rows. A transition would hide them.
+      // Search already filtered the rows, and the page render never reads `q`.
+      // Changing the URL in place keeps reload and Back without asking the
+      // server to render the page again (slow while a scan runs).
       if (isSearchOnlyWrite(updates)) {
-        router.replace(href, { scroll: false });
+        window.history.replaceState(null, "", href);
         return true;
       }
       startRouteProgress();

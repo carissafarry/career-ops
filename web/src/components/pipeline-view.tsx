@@ -177,9 +177,13 @@ export function PipelineView({
       const qs = queryWithLiveSearch(params.toString(), updates, qRef.current);
       if (qs === params.toString()) return false;
       const href = `${pathname}${qs ? `?${qs}` : ""}`;
-      // Search already filtered the rows. A transition would hide them.
+      // Search already filtered the rows, and the page render never reads `q`.
+      // router.replace would render the whole page on the server again, and
+      // while that render is pending (seconds while a scan runs) React holds
+      // the table's deferred filter, so the search looks frozen. Changing the
+      // URL in place keeps reload and Back without asking the server.
       if (isSearchOnlyWrite(updates)) {
-        router.replace(href, { scroll: false });
+        window.history.replaceState(null, "", href);
         return true;
       }
       // A filter or sort only needs the rows already loaded. Changing the URL in
